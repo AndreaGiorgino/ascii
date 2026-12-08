@@ -33,9 +33,7 @@ auto main(int argc, char **argv) -> int {
     }
   }
 
-  auto printFormat{AsciiPrintFormat::Dec};
   const auto commands{app.getRest()};
-
   if (commands.size() > 1) {
     std::println(std::cerr, "[error] trailing commands:");
 
@@ -45,19 +43,73 @@ auto main(int argc, char **argv) -> int {
     return 2;
   }
 
+  auto printFormat{AsciiPrintFormat::Dec};
+  std::string printFormatName{"decimal"};
+  uint cellSize{8};
+
   for (const auto &command : commands)
-    if (command == "bin")
+    if (command == "bin") {
       printFormat = AsciiPrintFormat::Bin;
-    else if (command == "dec")
-      printFormat = AsciiPrintFormat::Dec;
-    else if (command == "hex")
+      printFormatName = "binary";
+      cellSize = 12;
+    } else if (command == "dec") {
+      // default
+    } else if (command == "hex") {
       printFormat = AsciiPrintFormat::Hex;
-    else if (command == "oct")
+      printFormatName = "hexadecimal";
+      cellSize = 7;
+    } else if (command == "oct") {
       printFormat = AsciiPrintFormat::Oct;
-    else {
+      printFormatName = "octal";
+      cellSize = 8;
+    } else {
       std::println(std::cerr, "[error] invalid command: {}", command);
       return 2;
     }
+
+  /* print table */
+  const uint cols{4};
+  const std::string hr{
+      std::format("{}", std::string(cellSize * cols + cols + 1, '-'))};
+
+  // header
+  const std::string header{std::format("ASCII Table ({})", printFormatName)};
+
+  std::println("{}", hr);
+  std::println("| {}{}|", header,
+               std::string(hr.size() - header.size() - 3, ' '));
+  std::println("{}", hr);
+
+  // body
+  for (uint i = 33; i < 128; i++) {
+    std::print("| ");
+
+    switch (printFormat) {
+    case AsciiPrintFormat::Bin:
+      std::print("{:7b}", i);
+      break;
+    case AsciiPrintFormat::Dec:
+      std::print("{:3d}", i);
+      break;
+    case AsciiPrintFormat::Hex:
+      std::print("{:2x}", i);
+      break;
+    case AsciiPrintFormat::Oct:
+      std::print("{:3o}", i);
+      break;
+    default:
+      std::unreachable();
+    }
+
+    std::print(": {:c} ", i);
+
+    if (i % cols == 0)
+      std::println("|");
+  }
+
+  // filling and footer
+  std::println(" |{}|", std::string(cellSize, ' '));
+  std::println("{}", hr);
 
   return 0;
 }
