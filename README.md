@@ -9,6 +9,7 @@ corresponding numerical values
 
 ## Flags
 
-Name | Descriptions
-`-h  | --help`      | Print the usage and exit
-`-v  | --version`   | Print the version and exit
+| Name             | Descriptions               |
+| :--------------- | :------------------------- |
+| `-h , --help`    | Print the usage and exit   |
+| `-v , --version` | Print the version and exit |
